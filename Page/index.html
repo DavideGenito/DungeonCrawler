@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="it">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Dungeon Crawler</title>
+
+    <!-- BOOTSTRAP -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="./style.css">
+</head>
+
+<body>
+
+    <div class="container-fluid vh-100">
+
+        <div class="row h-100">
+
+            <!-- SIDEBAR -->
+            <div class="col-2 sidebar d-flex flex-column p-3">
+
+                <h2 class="text-white text-center mb-4">
+                    Dungeon
+                </h2>
+
+                <div class="card bg-dark text-white mb-3">
+                    <div class="card-body">
+
+                        <h5>Player</h5>
+
+                        <p class="mb-1">
+                            ❤️ Healt: <span id="hp">100</span>
+                        </p>
+
+                        <p class="mb-1">
+                            🪙 Coins: <span id="coins">0</span>
+                        </p>
+
+                        <p class="mb-0">
+                            ⏱️ Time: <span id="time">0</span>
+                        </p>
+
+                    </div>
+                </div>
+
+                <div class="card bg-dark text-white mb-3">
+                    <div class="card-body">
+
+                        <h5>Controls</h5>
+
+                        <p class="mb-1">WASD → Movment</p>
+                        <p class="mb-0">SPACE → Attack</p>
+
+                    </div>
+                </div>
+
+                <div class="card bg-dark text-white border-secondary shadow-sm">
+                    <div class="card-body">
+                        <h5 class="card-title mb-3">Settings</h5>
+                        <div class="form-group">
+                            <label for="fpsInput" class="form-label text-secondary">Monitor Refresh Rate (Hz)</label>
+                            <div class="input-group">
+                                <input type="number" 
+                                    id="fpsInput" 
+                                    class="form-control bg-secondary text-white border-0" 
+                                    placeholder="60" 
+                                    value="60"
+                                    min="1" 
+                                    max="360">
+                                <span class="input-group-text bg-primary border-0 text-white">Hz</span>
+                            </div>
+                            <small class="text-secondary">Standard is 60Hz. Set this to match your screen.</small>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="col-10 d-flex justify-content-center align-items-center game-container">
+                <div class="canvas-wrapper">
+                    <canvas id="bgCanvas" width="1024" height="640"></canvas>
+                    <canvas id="gameCanvas" width="1024" height="640"></canvas>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <script src="./page/index.js" type="module"></script>
+</body>
+
+</html>
