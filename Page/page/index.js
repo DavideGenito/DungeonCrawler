@@ -47,17 +47,16 @@ function randomTopWall() {
 }
 
 const map = [
-
-    [4,randomTopWall(),randomTopWall(),randomTopWall(),randomTopWall(),randomTopWall(),randomTopWall(),randomTopWall(),randomTopWall(),randomTopWall(),randomTopWall(),randomTopWall(),randomTopWall(),randomTopWall(),randomTopWall(),5],
-    [12,randomFloor(),randomFloor(),randomFloor(),randomFloor(),randomFloor(),randomFloor(),randomFloor(),randomFloor(),randomFloor(),randomFloor(),randomFloor(),randomFloor(),randomFloor(),randomFloor(),14],
-    [12,randomFloor(),randomFloor(),randomFloor(),randomFloor(),randomFloor(),randomFloor(),randomFloor(),randomFloor(),randomFloor(),randomFloor(),randomFloor(),randomFloor(),randomFloor(),randomFloor(),14],
-    [13,randomFloor(),randomFloor(),randomFloor(),randomFloor(),randomFloor(),randomFloor(),randomFloor(),randomFloor(),randomFloor(),randomFloor(),randomFloor(),randomFloor(),randomFloor(),randomFloor(),15],
-    [12,randomFloor(),randomFloor(),randomFloor(),randomFloor(),randomFloor(),randomFloor(),randomFloor(),randomFloor(),randomFloor(),randomFloor(),randomFloor(),randomFloor(),randomFloor(),randomFloor(),14],
-    [12,randomFloor(),randomFloor(),randomFloor(),randomFloor(),randomFloor(),randomFloor(),randomFloor(),randomFloor(),randomFloor(),randomFloor(),randomFloor(),randomFloor(),randomFloor(),randomFloor(),14],
-    [13,randomFloor(),randomFloor(),randomFloor(),randomFloor(),randomFloor(),randomFloor(),randomFloor(),randomFloor(),randomFloor(),randomFloor(),randomFloor(),randomFloor(),randomFloor(),randomFloor(),15],
-    [12,randomFloor(),randomFloor(),randomFloor(),randomFloor(),randomFloor(),randomFloor(),randomFloor(),randomFloor(),randomFloor(),randomFloor(),randomFloor(),randomFloor(),randomFloor(),randomFloor(),14],
-    [12,randomFloor(),randomFloor(),randomFloor(),randomFloor(),randomFloor(),randomFloor(),randomFloor(),randomFloor(),randomFloor(),randomFloor(),randomFloor(),randomFloor(),randomFloor(),randomFloor(),14],
-    [6,16,16,17,16,16,17,18,19,17,16,16,17,16,16,7]
+    [4, randomTopWall(), randomTopWall(), randomTopWall(), randomTopWall(), randomTopWall(), randomTopWall(), randomTopWall(), randomTopWall(), randomTopWall(), randomTopWall(), randomTopWall(), randomTopWall(), randomTopWall(), randomTopWall(), 5],
+    [12, randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), 14],
+    [12, randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), 14],
+    [13, randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), 15],
+    [12, randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), 14],
+    [12, randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), 14],
+    [13, randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), 15],
+    [12, randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), 14],
+    [12, randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), 14],
+    [6, 16, 16, 17, 16, 16, 17, 18, 19, 17, 16, 16, 17, 16, 16, 7]
 ];
 
 // coordinates tiles
@@ -86,9 +85,9 @@ const tileTypes = {
 
 function drawMap() {
 
-    for(let row = 0; row < map.length; row++) {
+    for (let row = 0; row < map.length; row++) {
 
-        for(let col = 0; col < map[row].length; col++) {
+        for (let col = 0; col < map[row].length; col++) {
 
             const tile = map[row][col];
 
@@ -96,7 +95,6 @@ function drawMap() {
 
             // drawImage(image, sx, sy, sWidth, sHeight, dx, dy, dWidth, dHeight)
             ctxBg.drawImage(
-
                 tileset,
 
                 // TILESET POSITION
@@ -134,7 +132,7 @@ ____________________________
 const keys = {};
 
 window.addEventListener('keydown', (e) => {
-    keys[e.key.toLowerCase()] = true; 
+    keys[e.key.toLowerCase()] = true;
 });
 
 window.addEventListener('keyup', (e) => {
@@ -144,6 +142,11 @@ window.addEventListener('keyup', (e) => {
 const playerSprite = new Image();
 playerSprite.src = "../assets/Soldier.png";
 
+const flippedPlayerSprite = new Image();
+flippedPlayerSprite.src = "../assets/Flipped_Soldier.png";
+
+let flippedPlayer = false;
+
 const orcSprite = new Image();
 orcSprite.src = "../assets/Orc.png"
 
@@ -152,6 +155,8 @@ const spriteHeight = 100;
 
 let framePlX = 0;
 let framePlY = 0;
+let framePlFlippedX = 8;
+
 let forcedFramePl = 0;
 let maxFramePl = 5;
 let plHit = false;
@@ -175,7 +180,7 @@ const player = {
     y: 0,
     width: 256,
     height: 256,
-    speed: 1.5
+    speed: 180 / hzMonitor.value * 1.5
 };
 
 const orc = {
@@ -183,17 +188,17 @@ const orc = {
     y: 300,
     width: 256,
     height: 256,
-    speed: 1
+    speed: 180 / hzMonitor.value
 }
 
 // animation of the page (fps depends on monitor)
-function animate(){
-    if(forcedFramePl>0) {
-        forcedFramePl --;
-        if(!plHit && forcedFramePl > 1 && forcedFramePl < Math.floor(hzMonitor.value/2) && orc.x - player.x >= 10 && orc.x - player.x <= 50 && orc.y - player.y <= 35 && orc.y - player.y >= -35) {
+function animate() {
+    if (forcedFramePl > 0) {
+        forcedFramePl--;
+        if (!plHit && forcedFramePl > 1 && forcedFramePl < Math.floor(hzMonitor.value / 2) && orc.x - player.x >= 10 && orc.x - player.x <= 50 && orc.y - player.y <= 35 && orc.y - player.y >= -35) {
             plHit = true;
             orcClass.takeDamage(playerClass.attackPower);
-            forcedFrameOrc = Math.floor(hzMonitor.value/3);
+            forcedFrameOrc = Math.floor(hzMonitor.value / 3);
             frameOrcY = 4;
             frameOrcX = 0;
             maxFrameOrc = 3;
@@ -203,11 +208,13 @@ function animate(){
         framePlY = 0;
         maxFramePl = 5;
         if (keys['a'] && player.x - player.speed >= leftCollision) {
+            flippedPlayer = true;
             player.x -= player.speed;
             framePlY = 1;
             maxFramePl = 7;
         }
         if (keys['d'] && player.x + player.speed <= rightCollision) {
+            flippedPlayer = false;
             player.x += player.speed;
             framePlY = 1;
             maxFramePl = 7;
@@ -222,7 +229,7 @@ function animate(){
             framePlY = 1;
             maxFramePl = 7;
         }
-        if(keys[' ']) {
+        if (keys[' ']) {
             // forced frame so that when i attack the animation finish
             forcedFramePl = hzMonitor.value;
             framePlX = 0;
@@ -231,13 +238,13 @@ function animate(){
         }
     }
 
-    if(forcedFrameOrc>0) {
+    if (forcedFrameOrc > 0) {
         forcedFrameOrc--;
-        if(!orcHit && forcedFrameOrc > 1 && forcedFrameOrc < Math.floor(hzMonitor.value/2) && player.x - orc.x >= 10 && player.x - orc.x <= 50 && player.y - orc.y <= 35 && player.y - orc.y >= -35) {
+        if (!orcHit && forcedFrameOrc > 1 && forcedFrameOrc < Math.floor(hzMonitor.value / 2) && player.x - orc.x >= 10 && player.x - orc.x <= 50 && player.y - orc.y <= 35 && player.y - orc.y >= -35) {
             orcHit = true;
             playerClass.takeDamage(orcClass.attackPower);
             healthText.innerHTML = playerClass.health;
-            forcedFramePl = Math.floor(hzMonitor.value/3);
+            forcedFramePl = Math.floor(hzMonitor.value / 3);
             framePlY = 5;
             framePlX = 0;
             maxFramePl = 3;
@@ -246,41 +253,41 @@ function animate(){
         orcHit = false;
         frameOrcY = 0;
         maxFrameOrc = 5;
-        if(player.x - 50 < orc.x && orc.x - orc.speed >= leftCollision) {
+        if (player.x - 50 < orc.x && orc.x - orc.speed >= leftCollision) {
             orc.x -= orc.speed;
             frameOrcY = 1
             maxFrameOrc = 7;
         }
-        if(player.x - 50 > orc.x && orc.x + orc.speed <= rightCollision) {
+        if (player.x - 50 > orc.x && orc.x + orc.speed <= rightCollision) {
             orc.x += orc.speed;
             frameOrcY = 1
             maxFrameOrc = 7;
         }
-        if(player.y < orc.y && orc.y - orc.speed >= topCollision) {
+        if (player.y < orc.y && orc.y - orc.speed >= topCollision) {
             orc.y -= orc.speed;
             frameOrcY = 1;
             maxFrameOrc = 7;
         }
-        if(player.y > orc.y && orc.y + orc.speed <= bottomCollision) {
+        if (player.y > orc.y && orc.y + orc.speed <= bottomCollision) {
             orc.y += orc.speed;
             frameOrcY = 1
             maxFrameOrc = 7;
         }
-        if(player.x - orc.x >= 10 && player.x - orc.x <= 50 && player.y - orc.y <= 35 && player.y - orc.y >= -35) {
+        if (player.x - orc.x >= 10 && player.x - orc.x <= 50 && player.y - orc.y <= 35 && player.y - orc.y >= -35) {
             forcedFrameOrc = hzMonitor.value;
             frameOrcX = 0;
             frameOrcY = 2;
             maxFrameOrc = 5;
         }
     }
-    
+
     // clean player canvas
-    ctxPl.clearRect(0,0,backgroundCanvas.width,backgroundCanvas.height);
+    ctxPl.clearRect(0, 0, backgroundCanvas.width, backgroundCanvas.height);
 
     ctxPl.drawImage(
-        playerSprite,
+        flippedPlayer ? flippedPlayerSprite : playerSprite,
 
-        framePlX * spriteWidth,
+        flippedPlayer ? framePlFlippedX : framePlX * spriteWidth,
         framePlY * spriteHeight,
 
         spriteWidth,
@@ -306,23 +313,30 @@ function animate(){
     );
 
     // change frame every about 0.2 sec (10 fps)
-    if(gameFrame % (Math.floor(hzMonitor.value/6)) === 0){
-        framePlX++;
-
-        // reset
-        if(framePlX > maxFramePl){
-            framePlX = 0;
+    if (gameFrame % (Math.floor(hzMonitor.value / 6)) === 0) {
+        if (flippedPlayer) {
+            framePlFlippedX--;
+            // reset
+            if (framePlFlippedX < 1) {
+                framePlFlippedX = 8;
+            }
+        } else {
+            framePlX++;
+            // reset
+            if (framePlX > maxFramePl) {
+                framePlX = 0;
+            }
         }
-
+        
         frameOrcX++;
-        if(frameOrcX > maxFrameOrc) {
+        if (frameOrcX > maxFrameOrc) {
             frameOrcX = 0;
         }
     }
 
     gameFrame++;
 
-    if(gameFrame % hzMonitor.value === 0) time += 1;
+    if (gameFrame % hzMonitor.value === 0) time += 1;
     timeText.innerHTML = time;
 
     // tells the browser you wish to perform an animation
