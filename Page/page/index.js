@@ -150,6 +150,11 @@ let flippedPlayer = false;
 const orcSprite = new Image();
 orcSprite.src = "../assets/Orc.png"
 
+const flippedOrcSprite = new Image();
+flippedOrcSprite.src = "../assets/Flipped_Orc.png";
+
+let flippedOrc = false;
+
 const spriteWidth = 100;
 const spriteHeight = 100;
 
@@ -161,8 +166,12 @@ let forcedFramePl = 0;
 let maxFramePl = 5;
 let plHit = false;
 
+let orcToggle = true;
+
 let frameOrcX = 0;
 let frameOrcY = 0;
+let frameOrcFlippedX = 8;
+
 let forcedFrameOrc = 0;
 let maxFrameOrc = 5;
 let orcHit = false;
@@ -191,11 +200,24 @@ const orc = {
     speed: 180 / hzMonitor.value
 }
 
+let lastFramePlY = 0;
+let lastFrameOrcY = 0;
+
+let lastFlippedPl = false;
+let lastFlippedOrc = false;
+
 // animation of the page (fps depends on monitor)
 function animate() {
     if (forcedFramePl > 0) {
         forcedFramePl--;
-        if (!plHit && forcedFramePl > 1 && forcedFramePl < Math.floor(hzMonitor.value / 2) && orc.x - player.x >= 10 && orc.x - player.x <= 50 && orc.y - player.y <= 35 && orc.y - player.y >= -35) {
+
+        let dx = orc.x - player.x;
+        let dy = orc.y - player.y;
+
+        // framePlY === 2 so that we are sure he's attacking
+        if (framePlY === 2 && !plHit && forcedFramePl > 1 && forcedFramePl < Math.floor(hzMonitor.value / 2) && 
+            Math.abs(dx) >= 10 && Math.abs(dx) <= 60 && Math.abs(dy) <= 35) {
+
             plHit = true;
             orcClass.takeDamage(playerClass.attackPower);
             forcedFrameOrc = Math.floor(hzMonitor.value / 3);
@@ -207,6 +229,7 @@ function animate() {
         plHit = false;
         framePlY = 0;
         maxFramePl = 5;
+
         if (keys['a'] && player.x - player.speed >= leftCollision) {
             flippedPlayer = true;
             player.x -= player.speed;
@@ -235,50 +258,117 @@ function animate() {
             framePlX = 0;
             framePlY = 2;
             maxFramePl = 5;
+            flippedPlayer = (orc.x < player.x);
         }
     }
 
-    if (forcedFrameOrc > 0) {
-        forcedFrameOrc--;
-        if (!orcHit && forcedFrameOrc > 1 && forcedFrameOrc < Math.floor(hzMonitor.value / 2) && player.x - orc.x >= 10 && player.x - orc.x <= 50 && player.y - orc.y <= 35 && player.y - orc.y >= -35) {
-            orcHit = true;
-            playerClass.takeDamage(orcClass.attackPower);
-            healthText.innerHTML = playerClass.health;
-            forcedFramePl = Math.floor(hzMonitor.value / 3);
-            framePlY = 5;
-            framePlX = 0;
-            maxFramePl = 3;
-        }
-    } else {
-        orcHit = false;
-        frameOrcY = 0;
-        maxFrameOrc = 5;
-        if (player.x - 50 < orc.x && orc.x - orc.speed >= leftCollision) {
-            orc.x -= orc.speed;
-            frameOrcY = 1
-            maxFrameOrc = 7;
-        }
-        if (player.x - 50 > orc.x && orc.x + orc.speed <= rightCollision) {
-            orc.x += orc.speed;
-            frameOrcY = 1
-            maxFrameOrc = 7;
-        }
-        if (player.y < orc.y && orc.y - orc.speed >= topCollision) {
-            orc.y -= orc.speed;
-            frameOrcY = 1;
-            maxFrameOrc = 7;
-        }
-        if (player.y > orc.y && orc.y + orc.speed <= bottomCollision) {
-            orc.y += orc.speed;
-            frameOrcY = 1
-            maxFrameOrc = 7;
-        }
-        if (player.x - orc.x >= 10 && player.x - orc.x <= 50 && player.y - orc.y <= 35 && player.y - orc.y >= -35) {
-            forcedFrameOrc = hzMonitor.value;
-            frameOrcX = 0;
-            frameOrcY = 2;
+    if(orcToggle) {
+        if (forcedFrameOrc > 0) {
+            forcedFrameOrc--;
+            let dx = player.x - orc.x;
+            let dy = player.y - orc.y;
+
+            // frameOrcY === 2 so that we are sure he's attacking
+            if (frameOrcY === 2 && !orcHit && forcedFrameOrc > 1 && forcedFrameOrc < Math.floor(hzMonitor.value / 2) && 
+                Math.abs(dx) >= 10 && Math.abs(dx) <= 60 && Math.abs(dy) <= 35) {
+                
+                orcHit = true;
+                playerClass.takeDamage(orcClass.attackPower);
+                healthText.innerHTML = playerClass.health;
+                forcedFramePl = Math.floor(hzMonitor.value / 3);
+                framePlY = 5;
+                framePlX = 0;
+                maxFramePl = 3;
+            }
+        } else {
+            orcHit = false;
+            frameOrcY = 0;
             maxFrameOrc = 5;
+
+            let dx = player.x - orc.x;
+            let dy = player.y - orc.y;
+
+            // horizontal movment
+            if (Math.abs(dx) > 40) { 
+                if (dx < 0 && orc.x - orc.speed >= leftCollision) {
+                    flippedOrc = true; 
+                    orc.x -= orc.speed; frameOrcY = 1; 
+                    maxFrameOrc = 7;
+                } else if (dx > 0 && orc.x + orc.speed <= rightCollision) {
+                    flippedOrc = false; 
+                    orc.x += orc.speed; frameOrcY = 1; 
+                    maxFrameOrc = 7;
+                }
+            }
+
+            // vertical movment
+            if (Math.abs(dy) > 10) {
+                if (dy < 0 && orc.y - orc.speed >= topCollision) {
+                    orc.y -= orc.speed; 
+                    frameOrcY = 1;
+                    maxFrameOrc = 7;
+                } else if (dy > 0 && orc.y + orc.speed <= bottomCollision) {
+                    orc.y += orc.speed; 
+                    frameOrcY = 1; 
+                    maxFrameOrc = 7;
+                }
+            }
+
+            // OLD MOVMENT 
+            /*
+            if (player.x - 50 < orc.x && orc.x - orc.speed >= leftCollision) {
+                flippedOrc = true;
+                orc.x -= orc.speed;
+                frameOrcY = 1
+                maxFrameOrc = 7;
+            }
+            if (player.x - 50 > orc.x && orc.x + orc.speed <= rightCollision) {
+                flippedOrc = false;
+                orc.x += orc.speed;
+                frameOrcY = 1
+                maxFrameOrc = 7;
+            }
+            if (player.y < orc.y && orc.y - orc.speed >= topCollision) {
+                orc.y -= orc.speed;
+                frameOrcY = 1;
+                maxFrameOrc = 7;
+            }
+            if (player.y > orc.y && orc.y + orc.speed <= bottomCollision) {
+                orc.y += orc.speed;
+                frameOrcY = 1
+                maxFrameOrc = 7;
+            }
+            */
+
+            if (Math.abs(dx) >= 10 && Math.abs(dx) <= 60 && Math.abs(dy) <= 35) {
+                forcedFrameOrc = hzMonitor.value;
+                frameOrcX = 0;
+                frameOrcY = 2;
+                maxFrameOrc = 5;
+                // flipped on position
+                flippedOrc = (dx < 0); 
+            }
         }
+    }
+
+    if (framePlY !== lastFramePlY || flippedPlayer !== lastFlippedPl) {
+        let plStartX = 8; 
+        framePlX = 0;
+        framePlFlippedX = plStartX;
+        
+        lastFramePlY = framePlY;
+        lastFlippedPl = flippedPlayer;
+    }
+
+    // for some skipped frame at the change of animation
+    if (frameOrcY !== lastFrameOrcY || flippedOrc !== lastFlippedOrc) {
+        // if walk or attack
+        let orcStartX = (frameOrcY === 1 || frameOrcY === 2) ? 7 : 8;
+        frameOrcX = 0;
+        frameOrcFlippedX = orcStartX;
+        
+        lastFrameOrcY = frameOrcY;
+        lastFlippedOrc = flippedOrc;
     }
 
     // clean player canvas
@@ -287,7 +377,7 @@ function animate() {
     ctxPl.drawImage(
         flippedPlayer ? flippedPlayerSprite : playerSprite,
 
-        flippedPlayer ? framePlFlippedX : framePlX * spriteWidth,
+        (flippedPlayer ? framePlFlippedX : framePlX) * spriteWidth,
         framePlY * spriteHeight,
 
         spriteWidth,
@@ -301,8 +391,8 @@ function animate() {
     );
 
     ctxPl.drawImage(
-        orcSprite,
-        frameOrcX * spriteWidth,
+        flippedOrc ? flippedOrcSprite : orcSprite,
+        (flippedOrc ? frameOrcFlippedX : frameOrcX) * spriteWidth,
         frameOrcY * spriteHeight,
         spriteWidth,
         spriteHeight,
@@ -314,23 +404,32 @@ function animate() {
 
     // change frame every about 0.2 sec (10 fps)
     if (gameFrame % (Math.floor(hzMonitor.value / 6)) === 0) {
+        // player animation
         if (flippedPlayer) {
+            let plStartX = 8; 
             framePlFlippedX--;
-            // reset
-            if (framePlFlippedX < 1) {
-                framePlFlippedX = 8;
+            if (framePlFlippedX < plStartX - maxFramePl) {
+                framePlFlippedX = plStartX;
             }
         } else {
             framePlX++;
-            // reset
-            if (framePlX > maxFramePl) {
-                framePlX = 0;
-            }
+            if (framePlX > maxFramePl) framePlX = 0;
         }
         
-        frameOrcX++;
-        if (frameOrcX > maxFrameOrc) {
-            frameOrcX = 0;
+        // orc animation
+        if (flippedOrc) {
+            let orcStartX = 8; // idle default
+            if (frameOrcY === 1 || frameOrcY === 2) { 
+                // if walk and attack
+                orcStartX = 7; 
+            }
+            frameOrcFlippedX--;
+            if (frameOrcFlippedX < orcStartX - maxFrameOrc) {
+                frameOrcFlippedX = orcStartX;
+            }
+        } else {
+            frameOrcX++;
+            if (frameOrcX > maxFrameOrc) frameOrcX = 0;
         }
     }
 
@@ -348,6 +447,3 @@ function animate() {
 playerSprite.onload = () => {
     animate();
 };
-
-
-
