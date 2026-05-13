@@ -16,16 +16,16 @@ body {
     height: 100%;
 }
 
-/* 1. Il contenitore che tiene i due "fogli" sovrapposti */
 .canvas-wrapper {
     position: relative;
+    box-sizing: content-box; 
     width: 1024px;
     height: 640px;
-    border: 4px solid white; /* Spostiamo la cornice qui */
+    border: 4px solid white;
     box-shadow: 0 0 20px rgba(255, 255, 255, 0.2);
+    overflow: hidden;
 }
 
-/* 2. Regole comuni per entrambi i canvas */
 canvas {
     position: absolute;
     top: 0;
@@ -33,13 +33,11 @@ canvas {
     image-rendering: pixelated;
 }
 
-/* 3. Lo sfondo sta sotto */
 #bgCanvas {
     background: black;
     z-index: 0;
 }
 
-/* 4. Il layer del giocatore deve essere trasparente e stare sopra */
 #gameCanvas {
     background: transparent;
     z-index: 1;
@@ -47,4 +45,9 @@ canvas {
 
 .card {
     border: 2px solid #444;
+}
+
+canvas + div {
+    z-index: 10; 
+    background: rgba(0,0,0,0.85);
 }

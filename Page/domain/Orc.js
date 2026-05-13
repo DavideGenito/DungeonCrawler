@@ -3,7 +3,7 @@ export class Orc {
         this.ctx = ctx;
         this.hz = hzMonitor;
 
-        // Enimy stats
+        // Enemy stats
         this.health = 50;
         this.attackPower = 20;
 
@@ -12,89 +12,85 @@ export class Orc {
         this.y = 300;
         this.width = 256;
         this.height = 256;
-        this.speed = 180 / this.hz.value;
+        this.speed = 120 / this.hz.value; // slightly slower than player
 
         // Images
         this.sprite = new Image();
         this.sprite.src = "../assets/Orc.png";
         this.flippedSprite = new Image();
         this.flippedSprite.src = "../assets/Flipped_Orc.png";
-        
+
         this.spriteWidth = 100;
         this.spriteHeight = 100;
 
         // Animation
         this.frameX = 0;
         this.frameY = 0;
-        this.frameFlippedX = 8;
         this.maxFrame = 5;
         this.flipped = false;
+        this.lastFrameY = 0;
+        this.lastFlipped = false;
 
         this.forcedFrame = 0;
         this.isHit = false;
-        this.lastFrameY = 0;
-        this.lastFlipped = false;
+        this.deathAnimationFinished = false; // Flag to keep orc on the ground
+        this.scoreCounted = false; // Flag to know if the points are already added
 
         this.bounds = { left: -50, top: -50, bottom: 430, right: 820 };
     }
 
     update(player, gameFrame) {
+        if (this.dead()) {
+            if (!this.scoreCounted) {
+                player.score += 10;
+                this.scoreCounted = true;
+            }
+            this.updateAnimationFrames(gameFrame);
+            return; // no logic if dead, just animation
+        }
+
         if (this.forcedFrame > 0) {
             this.forcedFrame--;
             this.handleCombatLogic(player);
         } else {
             this.isHit = false;
-            this.frameY = 0;
+            this.frameY = 0; // idle
             this.maxFrame = 5;
 
             let dx = player.x - this.x;
             let dy = player.y - this.y;
 
-            // movment bot
-            if (Math.abs(dx) > 40) {
-                if (dx < 0 && this.x - this.speed >= this.bounds.left) {
-                    this.flipped = true; 
-                    this.x -= this.speed; 
-                    this.frameY = 1; 
-                    this.maxFrame = 7;
-                } else if (dx > 0 && this.x + this.speed <= this.bounds.right) {
-                    this.flipped = false; 
-                    this.x += this.speed; 
-                    this.frameY = 1; 
-                    this.maxFrame = 7;
-                }
-            }
-            if (Math.abs(dy) > 10) {
-                if (dy < 0 && this.y - this.speed >= this.bounds.top) {
-                    this.y -= this.speed; 
-                    this.frameY = 1; 
-                    this.maxFrame = 7;
-                } else if (dy > 0 && this.y + this.speed <= this.bounds.bottom) {
-                    this.y += this.speed; 
-                    this.frameY = 1; 
-                    this.maxFrame = 7;
-                }
+            const distance = Math.sqrt(dx * dx + dy * dy);
+
+            // bot movement logic
+            if (distance > 30) {
+                this.x += (dx / distance) * this.speed;
+                this.y += (dy / distance) * this.speed;
+                this.flipped = (dx < 0);
+                this.frameY = 1;
+                this.maxFrame = 7;
             }
 
-            // trigger attack
-            if (Math.abs(dx) >= 10 && Math.abs(dx) <= 60 && Math.abs(dy) <= 35) {
+            // trigger attack if close
+            if (Math.abs(dx) <= 60 && Math.abs(dy) <= 35) {
                 this.forcedFrame = this.hz.value;
                 this.frameX = 0;
-                this.frameY = 2;
+                this.frameY = 2; // attack row
                 this.maxFrame = 5;
-                this.flipped = (dx < 0);
             }
         }
-
         this.updateAnimationFrames(gameFrame);
     }
 
     handleCombatLogic(player) {
-        let dx = this.x - player.x;
-        let dy = this.y - player.y;
+        // hit during attack animation (row 2)
+        if (this.frameY === 2 && !this.isHit && this.forcedFrame < Math.floor(this.hz.value / 2)) {
+            let dx = player.x - this.x;
+            let dy = player.y - this.y;
 
-        if (this.frameY === 2 && !this.isHit && this.forcedFrame > 1 && this.forcedFrame < Math.floor(this.hz.value / 2)) {
-            if (Math.abs(dx) >= 10 && Math.abs(dx) <= 60 && Math.abs(dy) <= 35) {
+            const isFacingPlayer = (this.flipped ? dx <= 0 : dx >= 0);
+
+            if (Math.abs(dx) <= 60 && Math.abs(dy) <= 35 && isFacingPlayer) {
                 this.isHit = true;
                 player.receiveHit(this.attackPower);
             }
@@ -102,51 +98,63 @@ export class Orc {
     }
 
     receiveHit(damage) {
+        if (this.dead()) return;
         this.health -= damage;
-        this.forcedFrame = Math.floor(this.hz.value / 3);
-        this.frameY = 4; // hit animation
         this.frameX = 0;
-        this.maxFrame = 3;
+        if (this.health <= 0) {
+            this.forcedFrame = 0;
+            this.frameY = 5; // death animation row
+            this.maxFrame = 3;
+        } else {
+            this.forcedFrame = Math.floor(this.hz.value / 2);
+            this.frameY = 4; // hit animation row
+            this.maxFrame = 3;
+        }
     }
 
     updateAnimationFrames(gameFrame) {
         if (this.frameY !== this.lastFrameY || this.flipped !== this.lastFlipped) {
-            let orcStartX = (this.frameY === 1 || this.frameY === 2) ? 7 : 8;
             this.frameX = 0;
-            this.frameFlippedX = orcStartX;
             this.lastFrameY = this.frameY;
             this.lastFlipped = this.flipped;
         }
 
         if (gameFrame % (Math.floor(this.hz.value / 6)) === 0) {
-            if (this.flipped) {
-                let orcStartX = (this.frameY === 1 || this.frameY === 2) ? 7 : 8;
-                this.frameFlippedX--;
-                if (this.frameFlippedX < orcStartX - this.maxFrame) this.frameFlippedX = orcStartX;
-            } else {
-                this.frameX++;
-                if (this.frameX > this.maxFrame) this.frameX = 0;
+            // lock death animation at last frame
+            if (this.frameY === 5 && this.frameX >= this.maxFrame) {
+                this.deathAnimationFinished = true;
+                return;
+            }
+
+            this.frameX++;
+            if (this.frameX > this.maxFrame) {
+                this.frameX = 0;
             }
         }
     }
 
     draw() {
+        // If flipped, start from the right side of the sheet (index 8)
+        const currentFrameX = this.flipped ? (7 - this.frameX) : this.frameX;
+        const currentSprite = this.flipped ? this.flippedSprite : this.sprite;
+
         this.ctx.drawImage(
-            this.flipped ? this.flippedSprite : this.sprite,
-            (this.flipped ? this.frameFlippedX : this.frameX) * this.spriteWidth,
+            currentSprite,
+            currentFrameX * this.spriteWidth,
             this.frameY * this.spriteHeight,
-            this.spriteWidth, 
+            this.spriteWidth,
             this.spriteHeight,
-            
-            this.x, 
-            this.y, 
-            this.width, 
+            this.x,
+            this.y,
+            this.width,
             this.height
         );
     }
 
     changeHz(Hz) {
         this.hz = Hz;
-        this.speed = (180 / this.hz.value) * 1.5;
+        this.speed = 120 / this.hz.value;
     }
+
+    dead() { return this.health <= 0; }
 }

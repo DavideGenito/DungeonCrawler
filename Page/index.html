@@ -37,7 +37,7 @@
                         </p>
 
                         <p class="mb-1">
-                            🪙 Coins: <span id="coins">0</span>
+                            ⭐ Points: <span id="points">0</span>
                         </p>
 
                         <p class="mb-0">
@@ -64,13 +64,8 @@
                         <div class="form-group">
                             <label for="fpsInput" class="form-label text-secondary">Monitor Refresh Rate (Hz)</label>
                             <div class="input-group">
-                                <input type="number" 
-                                    id="fpsInput" 
-                                    class="form-control bg-secondary text-white border-0" 
-                                    placeholder="60" 
-                                    value="60"
-                                    min="1" 
-                                    max="360">
+                                <input type="number" id="fpsInput" class="form-control bg-secondary text-white border-0"
+                                    placeholder="60" value="60" min="1" max="360">
                                 <span class="input-group-text bg-primary border-0 text-white">Hz</span>
                             </div>
                             <small class="text-secondary">Standard is 60Hz. Set this to match your screen.</small>
@@ -82,8 +77,22 @@
 
             <div class="col-10 d-flex justify-content-center align-items-center game-container">
                 <div class="canvas-wrapper">
+                    <div id="waveDisplay"
+                        class="position-absolute top-0 start-50 translate-middle-x mt-2 text-white fs-3 fw-bold"
+                        style="z-index: 5; text-shadow: 2px 2px 5px #000; pointer-events: none;">
+                        WAVE <span id="waveCount">0</span>
+                    </div>
                     <canvas id="bgCanvas" width="1024" height="640"></canvas>
                     <canvas id="gameCanvas" width="1024" height="640"></canvas>
+                    <div id="gameOverOverlay"
+                        class="position-absolute top-0 start-0 w-100 h-100 d-none flex-column justify-content-center align-items-center text-white">
+                        <h1 class="display-1 fw-bold text-danger mb-0">GAME OVER</h1>
+                        <p class="fs-4 mb-4">Survived for <span id="finalTime">0</span> seconds</p>
+                        <p class="fs-4 mb-4">You scored <span id="finalPoints">0</span> points</p>
+                        <button id="restartBtn" class="btn btn-outline-light btn-lg px-5 py-3 shadow-lg">
+                            RIPROVA
+                        </button>
+                    </div>
                 </div>
             </div>
 

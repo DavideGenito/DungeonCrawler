@@ -38,7 +38,7 @@ const map = [
     [13, randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), 15],
     [12, randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), 14],
     [12, randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), randomFloor(), 14],
-    [6, 16, 16, 17, 16, 16, 17, 18, 19, 17, 16, 16, 17, 16, 16, 7]
+    [6, 16, 16, 17, 16, 16, 17, 16, 16, 17, 16, 16, 17, 16, 16, 7]
 ];
 
 // coordinates tiles
@@ -78,7 +78,7 @@ function drawMap() {
             // drawImage(image, sx, sy, sWidth, sHeight, dx, dy, dWidth, dHeight)
             ctxBg.drawImage(
                 tileset,
-                
+
                 // TILESET POSITION
                 tileData.x * TILE_WIDTH,
                 tileData.y * TILE_HEIGHT,
@@ -116,22 +116,40 @@ ctxPl.imageSmoothingEnabled = false;
 
 const healthText = document.getElementById("hp");
 const timeText = document.getElementById("time");
+const scoreText = document.getElementById("points");
 const hzMonitor = document.getElementById("fpsInput");
+const waveCountText = document.getElementById("waveCount");
 
-// Creazione istanze
+// instance creation
 const player = new Player(ctxPl, hzMonitor);
-const orc = new Orc(ctxPl, hzMonitor);
+let enemies = []; // list to handle multiple orcs
+let gameFrame = 0;
+let time = 0;
+let waveCount = 0;
+let respawnTimer = 0; // timer to handle wave delays
+
+function spawnWave() {
+    waveCount++;
+    waveCountText.innerText = waveCount;
+
+    enemies = [];
+    const count = Math.floor(Math.random() * 3) + waveCount; // random with increasing difficulty
+    for (let i = 0; i < count; i++) {
+        const newOrc = new Orc(ctxPl, hzMonitor);
+        // random spawn inside bounds
+        newOrc.x = 100 + Math.random() * 600;
+        newOrc.y = 100 + Math.random() * 300;
+        enemies.push(newOrc);
+    }
+}
 
 hzMonitor.addEventListener('change', (e) => {
     e.preventDefault();
     player.changeHz(hzMonitor);
-    orc.changeHz(hzMonitor);
+    enemies.forEach(orc => orc.changeHz(hzMonitor));
 });
 
-let gameFrame = 0;
-let time = 0;
-
-// Gestione Input
+// input handler
 const keys = {};
 window.addEventListener('keydown', (e) => keys[e.key.toLowerCase()] = true);
 window.addEventListener('keyup', (e) => keys[e.key.toLowerCase()] = false);
@@ -144,30 +162,106 @@ ANIMATION LOOP
 ____________________________
 */
 
+const overlay = document.getElementById("gameOverOverlay");
+const restartBtn = document.getElementById("restartBtn");
+const finalTimeSpan = document.getElementById("finalTime");
+const finalScore = document.getElementById("finalPoints");
+
+let animationId;
+
 function animate() {
-    // 1. Pulizia Canvas Personaggi
+    // 1. clear everything
     ctxPl.clearRect(0, 0, playerCanvas.width, playerCanvas.height);
 
-    let frameDead = player.dead() ? gameFrame : null;
+    // 2. update logic
+    player.update(keys, enemies, gameFrame);
 
-    // 2. Aggiornamento Logica (Update)
-    player.update(keys, orc, gameFrame);
-    orc.update(player, gameFrame);
+    let allEnemiesDead = true;
+    for (let i = 0; i < enemies.length; i++) {
+        let orc = enemies[i];
 
-    // 3. Disegno (Draw)
+        // START OF ANTI-OVERLAPPING LOGIC
+        for (let j = i + 1; j < enemies.length; j++) {
+            let otherOrc = enemies[j];
+
+            // distance from 2 orc
+            let dx = otherOrc.x - orc.x;
+            let dy = otherOrc.y - orc.y;
+            let distance = Math.sqrt(dx * dx + dy * dy);
+
+            // 60 min distance
+            if (distance < 40 && !orc.dead() && !otherOrc.dead()) {
+                let overlap = 40 - distance;
+                let nx = dx / (distance || 1);
+                let ny = dy / (distance || 1);
+
+                // push away
+                orc.x -= nx * (overlap / 2);
+                orc.y -= ny * (overlap / 2);
+                otherOrc.x += nx * (overlap / 2);
+                otherOrc.y += ny * (overlap / 2);
+            }
+        }
+        // END OF ANTI-OVERLAPPING LOGIC
+
+        orc.update(player, gameFrame);
+        orc.draw();
+
+        if (!orc.deathAnimationFinished) {
+            allEnemiesDead = false;
+        }
+    }
+
+    // 3. draw player
     player.draw();
-    orc.draw();
 
-    // 4. Update UI
+    // 4. Update stats
     healthText.innerHTML = player.health;
+    scoreText.innerHTML = player.score;
     if (gameFrame % Math.floor(hzMonitor.value) === 0) {
-        time++;
-        timeText.innerHTML = time;
+        // only if not dead
+        if (!player.dead()) {
+            time++;
+            timeText.innerHTML = time;
+        }
+    }
+
+    // 5. game over logic
+    if (player.deathAnimationFinished) {
+        overlay.classList.replace("d-none", "d-flex");
+        finalTimeSpan.innerHTML = time;
+        finalScore.innerHTML = player.score;
+        cancelAnimationFrame(animationId);
+        return;
+    }
+
+    // 6. wave respawn logic
+    if (allEnemiesDead && enemies.length > 0) {
+        respawnTimer++;
+        if (respawnTimer > hzMonitor.value * 2) { // wait 2 seconds before next wave
+            spawnWave();
+            respawnTimer = 0;
+        }
     }
 
     gameFrame++;
-    requestAnimationFrame(animate);
+    animationId = requestAnimationFrame(animate);
 }
 
-// Avvio quando le immagini base sono pronte
-player.sprite.onload = () => animate();
+function resetMatch() {
+    player.reset();
+    waveCount = 0;
+    gameFrame = 0;
+    time = 0;
+    timeText.innerHTML = "0";
+    overlay.classList.replace("d-flex", "d-none");
+    spawnWave();
+    animate();
+}
+
+restartBtn.addEventListener('click', resetMatch);
+
+player.sprite.onload = () => {
+    spawnWave(); // initial wave
+    animate();
+};
