@@ -51,3 +51,9 @@ canvas + div {
     z-index: 10; 
     background: rgba(0,0,0,0.85);
 }
+
+#waveDisplay {
+    z-index: 5; 
+    text-shadow: 2px 2px 5px #000; 
+    pointer-events: none;
+}

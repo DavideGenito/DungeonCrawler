@@ -66,11 +66,8 @@ const tileTypes = {
 };
 
 function drawMap() {
-
     for (let row = 0; row < map.length; row++) {
-
         for (let col = 0; col < map[row].length; col++) {
-
             const tile = map[row][col];
 
             const tileData = tileTypes[tile];
@@ -189,13 +186,17 @@ function animate() {
             let dy = otherOrc.y - orc.y;
             let distance = Math.sqrt(dx * dx + dy * dy);
 
-            // 60 min distance
+            // 40 min distance
             if (distance < 40 && !orc.dead() && !otherOrc.dead()) {
+                // how much they overlap
                 let overlap = 40 - distance;
+                // distance || 1 so not divide by 0
+                // nx ny are the direction we need to push (vector of 1 just for the direction)
                 let nx = dx / (distance || 1);
                 let ny = dy / (distance || 1);
 
                 // push away
+                // one pushed forward the other one backwards
                 orc.x -= nx * (overlap / 2);
                 orc.y -= ny * (overlap / 2);
                 otherOrc.x += nx * (overlap / 2);
