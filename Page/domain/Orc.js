@@ -5,7 +5,7 @@ export class Orc {
 
         // Enimy stats
         this.health = 50;
-        this.attackPower = 5;
+        this.attackPower = 20;
 
         // Position
         this.x = 300;

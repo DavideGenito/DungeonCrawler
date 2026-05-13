@@ -108,10 +108,18 @@ export class Player {
 
     receiveHit(damage) {
         this.takeDamage(damage);
-        this.forcedFrame = Math.floor(this.hz.value / 3);
-        this.frameY = 5; // hit animation
-        this.frameX = 0;
-        this.maxFrame = 3;
+        if (this.dead()){
+            this.forcedFrame = Math.floor(this.hz.value / 1.5);
+            this .frameY = 6; // death animation
+            this.frameX = 0;
+            this.maxFrame = 3;
+        } else {
+            this.forcedFrame = Math.floor(this.hz.value / 3);
+            this.frameY = 5; // hit animation
+            this.frameX = 0;
+            this.maxFrame = 3;
+        }
+        
     }
 
     updateAnimationFrames(gameFrame) {
@@ -130,7 +138,9 @@ export class Player {
                 if (this.frameFlippedX < 8 - this.maxFrame) this.frameFlippedX = 8;
             } else {
                 this.frameX++;
-                if (this.frameX > this.maxFrame) this.frameX = 0;
+                if (this.frameX > this.maxFrame) {
+                    this.frameX = 0;
+                }
             }
         }
     }
@@ -153,5 +163,9 @@ export class Player {
     changeHz(Hz) {
         this.hz = Hz;
         this.speed = (180 / this.hz.value) * 1.5;
+    }
+
+    dead() {
+        return this.health <= 0;
     }
 }

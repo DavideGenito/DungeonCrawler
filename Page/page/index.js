@@ -148,6 +148,8 @@ function animate() {
     // 1. Pulizia Canvas Personaggi
     ctxPl.clearRect(0, 0, playerCanvas.width, playerCanvas.height);
 
+    let frameDead = player.dead() ? gameFrame : null;
+
     // 2. Aggiornamento Logica (Update)
     player.update(keys, orc, gameFrame);
     orc.update(player, gameFrame);
