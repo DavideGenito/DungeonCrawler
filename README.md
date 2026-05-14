@@ -58,37 +58,6 @@ dungeon-crawler/
 
 ---
 
-## 🚀 Getting Started
-
-No build tools or dependencies are required. The project runs entirely in the browser.
-
-1. **Clone the repository**
-
-   ```bash
-   git clone https://github.com/your-username/dungeon-crawler.git
-   cd dungeon-crawler
-   ```
-
-2. **Serve the files** with a local HTTP server (required for ES module imports)
-
-   Using VS Code: install the **Live Server** extension and click *Go Live*.
-
-   Using Node.js:
-   ```bash
-   npx serve .
-   ```
-
-   Using Python:
-   ```bash
-   python -m http.server 8080
-   ```
-
-3. **Open** `http://localhost:8080` (or whichever port your server uses) in your browser.
-
-> ⚠️ Opening `index.html` directly via `file://` will not work due to ES module CORS restrictions.
-
----
-
 ## 🎮 How to Play
 
 | Input | Action |
