@@ -222,6 +222,7 @@ The Hz value is read from a sidebar input and can be changed live; both `Player`
 ## 🔮 Future Improvements
 
 - [ ] Add sound effects and background music
+- [ ] Add invincible frame after getting hit
 - [ ] Implement a high-score system using `localStorage`
 - [ ] Add more enemy types with different AI behaviours
 - [ ] Introduce power-ups and item drops
