@@ -16,9 +16,9 @@ export class Orc {
 
         // Images
         this.sprite = new Image();
-        this.sprite.src = "../assets/Orc.png";
+        this.sprite.src = "./assets/Orc.png";
         this.flippedSprite = new Image();
-        this.flippedSprite.src = "../assets/Flipped_Orc.png";
+        this.flippedSprite.src = "./assets/Flipped_Orc.png";
 
         this.spriteWidth = 100;
         this.spriteHeight = 100;

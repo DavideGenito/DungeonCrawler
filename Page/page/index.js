@@ -18,7 +18,7 @@ const TILE_WIDTH = 16;
 const TILE_HEIGHT = 16;
 
 const tileset = new Image();
-tileset.src = "../assets/Dungeon_Tileset.png";
+tileset.src = "./assets/Dungeon_Tileset.png";
 
 function randomFloor() {
     return Math.floor(Math.random() * 4);

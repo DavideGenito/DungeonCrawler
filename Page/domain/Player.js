@@ -17,9 +17,9 @@ export class Player {
 
         // Sprite management
         this.sprite = new Image();
-        this.sprite.src = "../assets/Soldier.png";
+        this.sprite.src = "./assets/Soldier.png";
         this.flippedSprite = new Image();
-        this.flippedSprite.src = "../assets/Flipped_Soldier.png";
+        this.flippedSprite.src = "./assets/Flipped_Soldier.png";
 
         this.spriteWidth = 100;
         this.spriteHeight = 100;
